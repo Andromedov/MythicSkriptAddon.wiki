@@ -15,7 +15,7 @@ MythicSkriptAddon is a powerful bridge between **MythicMobs** and **Skript**. It
 ## Requirements
 
 Before using this addon, ensure your server meets the following requirements:
-* **Server:** Spigot, Paper, or Purpur (1.21.x recommended)
+* **Server:** Paper or Purpur (1.21.x recommended)
 * **MythicMobs:** 5.12.0 or newer
 * **Skript:** 2.15.2 or newer
 * **Java:** 21+
