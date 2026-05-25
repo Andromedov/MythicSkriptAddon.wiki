@@ -2,6 +2,8 @@
 
 MythicSkriptAddon is a powerful bridge between **MythicMobs** and **Skript**. It allows server administrators and developers to create complex mob behaviors, custom skills, and unique drops using the familiar and accessible Skript language, eliminating the need to write custom Java plugins.
 
+> The information on the wiki has been updated to addon's version 1.1.0
+
 ## What can you do with this addon?
 
 * **Write Custom Skills in Skript:** If MythicMobs' built-in mechanics aren't enough, you can write your own logic in Skript and trigger it directly from a MythicMob skill using `skfunction`.
@@ -24,21 +26,21 @@ Here is a simple example of how to link a MythicMobs skill to a Skript function.
 
 **1. Define the skill in MythicMobs (`Skills.yml`):**
 
-~~~yaml
+```yaml
 MySkriptSkill:
   Skills:
   - skfunction{name=my_custom_logic} @target ~onInteract
-~~~
+```
 
 **2. Write the logic in your `.sk` file:**
 
-~~~applescript
+```applescript
 function my_custom_logic(data: skilldata, target: entity, loc: location) :: boolean:
     broadcast "The mob used a custom Skript skill on %{_target}%!"
     ignite {_target} for 5 seconds
     # Return true if the skill executed successfully
     return true
-~~~
+```
 
 ## How to use this Wiki
 Use the sidebar on the right to navigate through the documentation. We recommend starting with the **[Classes & Types](Classes)** page to understand the new objects introduced by this addon, and then exploring the **[Effects](Effects)** and **[Expressions](Expressions)** pages.
