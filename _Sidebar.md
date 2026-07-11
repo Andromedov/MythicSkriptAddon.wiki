@@ -11,3 +11,4 @@
 **Advanced Integrations**
 * [Custom Mechanics (skfunction)](Custom-Mechanics)
 * [Custom Targeters](Custom-Targeters)
+* [Skript Variable Placeholder](Skript-Variable-Placeholder)
