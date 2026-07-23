@@ -1,47 +1,151 @@
 # Custom Mechanics (skfunction)
 
-The `skfunction` mechanic allows you to call a Skript function directly from your MythicMobs skill configuration. This provides immense flexibility, letting you handle complex logic (like checking regional data, database queries, or custom mathematical calculations) using Skript.
+The `skfunction` mechanic calls a global Skript function directly from a
+MythicMobs skill configuration. It can pass MythicMobs skill context, the
+selected target, and custom values declared in the mechanic.
 
-## MythicMobs Syntax
+## Basic Syntax
 
-To use a Skript function as a mechanic, use the following syntax in your MythicMobs `Skills.yml`:
+Define the mechanic in a MythicMobs skills file:
 
-~~~yaml
+```yaml
 MySkill:
   Skills:
   - skfunction{name=my_skript_function} @target ~onAttack
-~~~
+```
 
-* **name**: The name of the Skript function you want to call.
+`name` is required and must be the exact name of a loaded global Skript
+function.
 
-## Skript Syntax
+Define the function in a `.sk` file:
 
-In your Skript files, you define the function that MythicMobs will trigger. The function should accept `skilldata` as its first parameter to access skill metadata.
-
-~~~applescript
+```applescript
 function my_skript_function(data: skilldata, target: entity, loc: location) :: boolean:
-    # Access metadata from the skill
     set {_caster} to caster of {_data}
-    set {_power} to power of {_data}
-    
-    # Perform custom logic
     broadcast "The mob %{_caster}% is casting a skill!"
-    
-    # Return true if the skill executed successfully
     return true
-~~~
+```
 
-## Available SkillData Parameters
-When a `skfunction` is called, you can extract the following information from the `skilldata` object using expressions:
+## Automatically Supplied Parameters
+
+The addon recognizes the following parameter types and supplies them
+automatically:
+
+| Skript type  | Value                                                                   |
+|--------------|-------------------------------------------------------------------------|
+| `skilldata`  | Metadata for the current MythicMobs skill execution.                    |
+| `entity`     | The entity selected by an entity targeter such as `@self` or `@target`. |
+| `location`   | The location selected by a location targeter.                           |
+
+Their order is not fixed. You can omit types that the function does not need:
+
+```applescript
+function only_target(target: entity):
+    broadcast "Selected entity: %{_target}%"
+```
+
+When an entity-targeted cast invokes the function, a declared `location`
+parameter receives no values. Likewise, a location-targeted or no-target cast
+provides no values for a declared `entity` parameter. Check whether an
+argument is set before using it when the same function supports different
+targeter kinds.
+
+## Custom Configuration Parameters
+
+Any additional function parameter is matched to a field inside
+`skfunction{...}` by its parameter name. The names must match:
+
+```yaml
+ConfiguredSkill:
+  Skills:
+  - skfunction{name=configured_skill;message="Hello";amount=3;enabled=true} @self
+```
+
+```applescript
+function configured_skill(message: text, amount: number, enabled: boolean, target: entity):
+    if {_enabled} is true:
+        broadcast "%{_message}% (amount: %{_amount}%)"
+```
+
+Supported configuration-backed types:
+
+| Skript type  | Example           |
+|--------------|-------------------|
+| `text`       | `message="Hello"` |
+| `number`     | `amount=3.5`      |
+| `boolean`    | `enabled=true`    |
+| `colordata`  | `color=#345634`   |
+
+Custom parameters may appear before, after, or between the automatically
+supplied parameters.
+
+If a required field is missing, has an unsupported parameter type, or cannot
+be converted, the mechanic returns `INVALID_CONFIG` and writes a warning to
+the server console instead of invoking the function.
+
+## Passing Colors
+
+Use `colordata` to pass an exact RGB color from MythicMobs:
+
+```yaml
+ColorHeldItem:
+  Skills:
+  - skfunction{name=color_item_piece_in_hand;color=#345634} @self
+```
+
+```applescript
+function color_item_piece_in_hand(color: colordata, target: entity) :: boolean:
+    # {_color} is compatible with Skript expressions that accept a color.
+    # Apply {_color} to the leather armor or other colorable item here.
+    return true
+```
+
+Accepted `colordata` formats:
+
+| Format                       | Example             |
+|------------------------------|---------------------|
+| Six-digit RGB hexadecimal    | `#345634`           |
+| Eight-digit ARGB hexadecimal | `#FF345634`         |
+| Decimal RGB channels         | `52,86,52`          |
+| Bukkit dye-color name        | `RED`, `LIGHT_BLUE` |
+
+RGB channels must be between `0` and `255`. Dye-color names are
+case-insensitive.
+
+## MythicMobs Placeholders
+
+Custom values are stored as MythicMobs placeholder strings and resolved each
+time the mechanic is cast. This allows values to depend on the caster, target,
+skill variables, or another installed placeholder provider:
+
+```yaml
+DynamicColor:
+  Skills:
+  - skfunction{name=color_item_piece_in_hand;color=<caster.var.armor_color>} @self
+```
+
+The resolved placeholder value must still match the target Skript type. For
+example, a `colordata` parameter must resolve to a supported color format.
+
+## SkillData Expressions
+
+The following expressions expose information from a `skilldata` argument:
 
 * **`caster of {_data}`**: Returns the entity that cast the skill.
 * **`cause of {_data}`**: Returns the internal trigger cause.
-* **`trigger of {_data}`**: Returns the entity that triggered the skill (e.g., the player that right-clicked).
-* **`entitytargets of {_data}`**: A list of all entities currently targeted by the skill's targeter.
-* **`locationtargets of {_data}`**: A list of all locations currently targeted by the skill's targeter.
-* **`origin of {_data}`**: The location from which the skill was cast.
-* **`power of {_data}`**: The power value of the skill as a float.
+* **`trigger of {_data}`**: Returns the entity that triggered the skill.
+* **`entitytargets of {_data}`**: Returns the current entity targets.
+* **`locationtargets of {_data}`**: Returns the current location targets.
+* **`origin of {_data}`**: Returns the skill origin.
+* **`power of {_data}`**: Returns the skill power as a float.
 
-## Important Notes
-* **Targeters**: Depending on the targeter you use in MythicMobs (e.g., `@self`, `@target`, `@location`), the `entity` or `location` parameters in your function may be `null` if the targeter doesn't provide them. Always check if they are set before using them.
-* **Return Value**: Your function must return a `boolean`. Returning `true` signals to MythicMobs that the mechanic was processed successfully.
+## Loading and Return Values
+
+The Skript function must already be loaded when MythicMobs constructs the
+mechanic. If the console reports `Cant find function`, load or reload the
+Skript file first and then reload the relevant MythicMobs configuration.
+
+A function may declare a return value for its own Skript logic, but the
+current `skfunction` mechanic does not use that value to determine its
+MythicMobs result. A successfully invoked function produces `SUCCESS`;
+configuration conversion failures produce `INVALID_CONFIG`.
