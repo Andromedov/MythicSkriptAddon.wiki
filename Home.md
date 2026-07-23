@@ -2,7 +2,7 @@
 
 MythicSkriptAddon is a powerful bridge between **MythicMobs** and **Skript**. It allows server administrators and developers to create complex mob behaviors, custom skills, and unique drops using the familiar and accessible Skript language, eliminating the need to write custom Java plugins.
 
-> The information on the wiki has been updated to addon's version 1.2.0
+> The information on the wiki has been updated to addon's version 1.3.0
 
 ## What can you do with this addon?
 
@@ -18,8 +18,8 @@ MythicSkriptAddon is a powerful bridge between **MythicMobs** and **Skript**. It
 Before using this addon, ensure your server meets the following requirements:
 * **Server:** Paper or Purpur (1.21.x recommended)
 * **MythicMobs:** 5.12.0 or newer
-* **Skript:** 2.15.2 or newer
-* **Java:** 21+
+* **Skript:** 2.16.0 or newer
+* **Java:** 25+
 
 ## Quick Start Example
 
