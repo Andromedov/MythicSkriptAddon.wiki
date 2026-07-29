@@ -6,7 +6,10 @@ MythicSkriptAddon exposes a custom MythicMobs **Placeholder** that lets you read
 `<skript.variable_name>`
 * **variable_name**: The exact name of a global Skript variable (without the surrounding `{}`).
 
-Since the value is resolved via string substitution before MythicMobs parses the final attribute type, this placeholder works both in plain text fields (`message{m=...}`) and in numeric/typed attributes (e.g. `damage{amount=<skript.my_var>}`).
+Since the value is resolved via string substitution before MythicMobs uses the
+final field value, this placeholder works both in plain text fields
+(`message{m=...}`) and in numeric/typed attributes such as
+`damage{amount=<skript.my_var>}`.
 
 ## Basic Example
 
@@ -64,7 +67,9 @@ on script load:
 
 ## Live Updates
 
-Since the placeholder reads directly from Skript's variable storage at parse time, any script that changes a global variable (a command, an event, another skill) is immediately reflected the next time the placeholder is resolved — no reload needed:
+The placeholder reads directly from Skript's variable storage at resolution
+time. Any script that changes a global variable is reflected the next time the
+placeholder is evaluated—no reload is needed:
 
 ```applescript
 command /setarena <text>:
@@ -82,4 +87,5 @@ Running `/setarena fighting` in-game will update the timer message on its next t
 
 * **Global variables only.** Local (event-scoped) Skript variables cannot be resolved, since a MythicMobs skill cast has no Bukkit `Event` tied to a running Skript trigger.
 * **Read-only.** This placeholder only *reads* variables; use `skfunction` (see [Custom Mechanics](Custom-Mechanics)) if you need to *write* Skript variables from a MythicMobs skill.
+* **Unset values return no value.** An unset scalar or empty list is returned to MythicMobs as `null`; the surrounding MythicMobs field decides how to handle it.
 * **YAML quoting.** As with any Skill line containing `&`, `:`, `{`, or `}`, wrap the whole line in single quotes (`'...'`) to avoid YAML parsing errors — this is a general MythicMobs config requirement, not specific to this placeholder.
