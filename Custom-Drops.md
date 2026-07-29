@@ -1,5 +1,3 @@
-# Custom Drops
-
 Use a global Skript function as a MythicMobs drop entry. Both `skfunction` and
 `skriptfunction` are accepted drop names.
 
