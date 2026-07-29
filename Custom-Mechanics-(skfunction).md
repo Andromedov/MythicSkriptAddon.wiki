@@ -1,5 +1,3 @@
-# Custom Mechanics (skfunction)
-
 The `skfunction` mechanic calls a global Skript function directly from a
 MythicMobs skill configuration. It can pass MythicMobs skill context, the
 selected target, and custom values declared in the mechanic.
