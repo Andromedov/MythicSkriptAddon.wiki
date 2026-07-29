@@ -1,5 +1,3 @@
-# Classes and Types
-
 MythicSkriptAddon registers the following custom Skript types.
 
 | Type            | Description                                                                  |
