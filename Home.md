@@ -1,47 +1,59 @@
 # Welcome to MythicSkriptAddon Wiki!
 
-MythicSkriptAddon is a powerful bridge between **MythicMobs** and **Skript**. It allows server administrators and developers to create complex mob behaviors, custom skills, and unique drops using the familiar and accessible Skript language, eliminating the need to write custom Java plugins.
+MythicSkriptAddon bridges **MythicMobs** and **Skript**, allowing server
+administrators to build MythicMobs integrations without writing a separate
+Java plugin.
 
-> The information on the wiki has been updated to addon's version 1.3.0
+> This Wiki documents MythicSkriptAddon **1.3.0**.
 
-## What can you do with this addon?
+## Features
 
-* **Write Custom Skills in Skript:** If MythicMobs' built-in mechanics aren't enough, you can write your own logic in Skript and trigger it directly from a MythicMob skill using `skfunction`.
-* **Create Custom Conditions:** Validate targets or locations using complex Skript logic before a mob executes a skill.
-* **Read Skript Variables in Configs:** Use the `<skript.variable_name>` placeholder to read global Skript variables directly inside any MythicMobs config field — messages, display names, or even numeric attributes.
-* **Control Spawners:** Activate, deactivate, and modify MythicSpawners on the fly based on in-game events.
-* **Manipulate ActiveMobs:** Change a mob's health, faction, stance, threat table, or even convert vanilla entities into MythicMobs via Skript effects.
-* **Handle Loot:** Intercept and modify custom drops, items, and experience before they drop using the LootBag API.
+* **Call Skript functions from skills:** Use `skfunction` to invoke a global
+  Skript function with skill metadata, targets, and named configuration values.
+* **Create custom conditions and targeters:** Let Skript decide whether a
+  condition passes or return entity/location targets to MythicMobs.
+* **Create custom drops:** Return an ItemStack or reward message from a Skript
+  function used in a MythicMobs drop table.
+* **Read global Skript variables:** Use `<skript.variable_name>` inside fields
+  that support MythicMobs placeholders.
+* **Control ActiveMobs and MythicSpawners:** Read and modify mob, threat,
+  spawner, skill, and loot state through Skript syntax.
+* **Work with MythicItems:** Identify, count, give, take, and drop custom items.
 
 ## Requirements
 
-Before using this addon, ensure your server meets the following requirements:
-* **Server:** Paper or Purpur (1.21.x recommended)
-* **MythicMobs:** 5.12.0 or newer
-* **Skript:** 2.16.0 or newer
-* **Java:** 25+
+* **Server:** Paper or a compatible fork, versions **1.21.4 – 26.2**
+* **MythicMobs:** **5.12.0** or newer
+* **Skript:** **2.16.0** or newer
+* **Java:** **21** or newer
 
-## Quick Start Example
+## Quick Start
 
-Here is a simple example of how to link a MythicMobs skill to a Skript function.
+Load the Skript function before loading or reloading the MythicMobs skill that
+references it.
 
-**1. Define the skill in MythicMobs (`Skills.yml`):**
+**MythicMobs `Skills.yml`:**
 
 ```yaml
 MySkriptSkill:
   Skills:
-  - skfunction{name=my_custom_logic} @target ~onInteract
+  - skfunction{name=my_custom_logic;message="Hello from MythicMobs"} @target
 ```
 
-**2. Write the logic in your `.sk` file:**
+**Skript file:**
 
 ```applescript
-function my_custom_logic(data: skilldata, target: entity, loc: location) :: boolean:
-    broadcast "The mob used a custom Skript skill on %{_target}%!"
-    ignite {_target} for 5 seconds
-    # Return true if the skill executed successfully
-    return true
+function my_custom_logic(data: skilldata, target: entity, message: text):
+    broadcast "%{_message}%"
+    if {_target} is set:
+        ignite {_target} for 5 seconds
 ```
 
-## How to use this Wiki
-Use the sidebar on the right to navigate through the documentation. We recommend starting with the **[Classes & Types](Classes)** page to understand the new objects introduced by this addon, and then exploring the **[Effects](Effects)** and **[Expressions](Expressions)** pages.
+See **[Custom Mechanics](Custom-Mechanics)** for supported argument types,
+target behavior, placeholders, and error handling.
+
+## Documentation
+
+Use the sidebar to browse the complete syntax reference. Start with
+**[Classes & Types](Classes)**, then continue to **[Effects](Effects)** and
+**[Expressions](Expressions)**.
