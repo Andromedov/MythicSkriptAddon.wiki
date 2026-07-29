@@ -14,8 +14,8 @@ MySkill:
   - skfunction{name=my_skript_function} @target ~onAttack
 ```
 
-`name` is required and must be the exact name of a loaded global Skript
-function.
+`name` (or its short alias `n`) is required and must be the exact name of a
+loaded global Skript function.
 
 Define the function in a `.sk` file:
 
@@ -34,7 +34,7 @@ automatically:
 | Skript type  | Value                                                                   |
 |--------------|-------------------------------------------------------------------------|
 | `skilldata`  | Metadata for the current MythicMobs skill execution.                    |
-| `entity`     | The entity selected by an entity targeter such as `@self` or `@target`. |
+| `entity` and subtypes | The entity selected by an entity targeter such as `@self` or `@target`. |
 | `location`   | The location selected by a location targeter.                           |
 
 Their order is not fixed. You can omit types that the function does not need:
@@ -43,6 +43,22 @@ Their order is not fixed. You can omit types that the function does not need:
 function only_target(target: entity):
     broadcast "Selected entity: %{_target}%"
 ```
+
+You can declare multiple automatically supplied parameters of the same type.
+Each matching parameter receives the current value. Concrete entity subtypes
+are validated before the function runs:
+
+```applescript
+function repeated_targets(first: player, second: player, data: skilldata, same_data: skilldata):
+    send "Both player arguments refer to the selected player." to {_first}
+```
+
+If the selected entity is not compatible with a declared subtype such as
+`player`, the mechanic returns `INVALID_CONFIG` instead of passing an invalid
+value to Skript.
+
+The mechanic is forced onto the synchronous server thread before it invokes
+Skript, so functions may safely interact with normal Bukkit/Skript state.
 
 When an entity-targeted cast invokes the function, a declared `location`
 parameter receives no values. Likewise, a location-targeted or no-target cast
@@ -74,10 +90,11 @@ Supported configuration-backed types:
 | `text`       | `message="Hello"` |
 | `number`     | `amount=3.5`      |
 | `boolean`    | `enabled=true`    |
-| `colordata`  | `color=#345634`   |
+| `colordata`  | `color="#345634"` |
 
 Custom parameters may appear before, after, or between the automatically
-supplied parameters.
+supplied parameters. Multiple custom parameters may use the same type because
+each value is matched independently by parameter name.
 
 If a required field is missing, has an unsupported parameter type, or cannot
 be converted, the mechanic returns `INVALID_CONFIG` and writes a warning to
@@ -90,7 +107,7 @@ Use `colordata` to pass an exact RGB color from MythicMobs:
 ```yaml
 ColorHeldItem:
   Skills:
-  - skfunction{name=color_item_piece_in_hand;color=#345634} @self
+  - skfunction{name=color_item_piece_in_hand;color="#345634"} @self
 ```
 
 ```applescript
@@ -142,10 +159,11 @@ The following expressions expose information from a `skilldata` argument:
 ## Loading and Return Values
 
 The Skript function must already be loaded when MythicMobs constructs the
-mechanic. If the console reports `Cant find function`, load or reload the
+mechanic. If the console reports `Can't find function`, load or reload the
 Skript file first and then reload the relevant MythicMobs configuration.
 
 A function may declare a return value for its own Skript logic, but the
 current `skfunction` mechanic does not use that value to determine its
 MythicMobs result. A successfully invoked function produces `SUCCESS`;
-configuration conversion failures produce `INVALID_CONFIG`.
+missing functions, incompatible target subtypes, and configuration conversion
+failures produce `INVALID_CONFIG`.
