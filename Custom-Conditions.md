@@ -1,5 +1,3 @@
-# Custom Conditions
-
 Use `skfunction` as a MythicMobs condition and return a Skript boolean.
 
 ## MythicMobs Syntax
