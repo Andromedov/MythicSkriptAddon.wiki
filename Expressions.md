@@ -1,5 +1,3 @@
-# Expressions
-
 Expressions retrieve MythicMobs state for use in Skript.
 
 ## ActiveMobs
