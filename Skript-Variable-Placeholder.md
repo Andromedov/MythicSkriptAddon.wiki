@@ -1,5 +1,3 @@
-# Skript Variable Placeholder
-
 MythicSkriptAddon exposes a custom MythicMobs **Placeholder** that lets you read **global Skript variables** directly inside any MythicMobs config field that supports placeholders (`message`, `Display`, numeric attributes, conditions, etc.), without needing a `skfunction` bridge for simple value reads.
 
 ## MythicMobs Syntax
