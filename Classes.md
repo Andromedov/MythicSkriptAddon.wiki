@@ -1,31 +1,39 @@
 # Classes and Types
 
-MythicSkriptAddon introduces several custom types to Skript, allowing you to seamlessly interact with MythicMobs objects inside your scripts.
+MythicSkriptAddon registers the following custom Skript types.
 
-## Registered Types
+| Type            | Description                                                                  |
+|-----------------|------------------------------------------------------------------------------|
+| `activemob`     | A live MythicMob instance currently spawned in the world.                    |
+| `mythicmob`     | A configured MythicMob type/blueprint.                                       |
+| `mythicspawner` | A MythicMobs spawner.                                                        |
+| `skilldata`     | Metadata for a skill execution: caster, trigger, origin, targets, and power. |
+| `dropdata`      | Metadata supplied while MythicMobs calculates a custom drop.                 |
+| `lootbag`       | Physical items and non-item rewards in a loot-drop event.                    |
+| `mythicitem`    | A configured MythicMobs item type.                                           |
+| `mobdrop`       | The mutable collection of death-event item drops.                            |
+| `mobitem`       | One entry inside a `mobdrop`.                                                |
+| `skilltargeter` | A parsed MythicMobs targeter such as `@PIR{r=30}`.                           |
+| `activeplayer`  | Internal wrapper that lets an entity cast a MythicMobs skill.                |
+| `colordata`     | An RGB/ARGB color accepted by named `skfunction` parameters.                 |
 
-| Type Name       | Description                                                                                 |
-|-----------------|---------------------------------------------------------------------------------------------|
-| `activemob`     | Represents a live, spawned MythicMob instance in the world.                                 |
-| `mythicmob`     | Represents a static MythicMob blueprint/type configuration (e.g., from your mob YML files). |
-| `mythicspawner` | Represents a custom MythicMobs spawner object.                                              |
-| `skilldata`     | Contains metadata about a currently casting skill (caster, trigger, targets, power, etc.).  |
-| `dropdata`      | Contains metadata about a drop process (dropper, amount, generations, etc.).                |
-| `lootbag`       | Holds physical items and intangible rewards during a drop event.                            |
-| `mythicitem`    | Represents a custom item defined in MythicMobs item configuration files.                    |
-| `mobdrop`       | A collection wrapper for item drops during a mob's death event.                             |
-| `mobitem`       | Represents an individual item within a `mobdrop` collection.                                |
-| `skilltargeter` | Represents a compiled targeter instance from MythicMobs (e.g., `@PIR{r=30}`).               |
-| `activeplayer`  | A utility wrapper treating a regular player as a MythicMobs skill caster.                   |
-| `colordata`     | Represents an RGB/ARGB color passed through custom `skfunction` configuration parameters.   |
+## String and Variable Representations
 
----
+* `activemob` prints its MythicMob type name and uses the active mob UUID for
+  variable serialization.
+* `mythicmob` prints its configured internal name.
+* `mythicspawner` prints its configured internal name.
+* `colordata` prints a hexadecimal color and can be stored in Skript variables.
+* `skilltargeter` prints the underlying MythicMobs selector class name.
 
-## Type Details & Variable Names
+## `colordata`
 
-When storing these types in variables or printing them out, they return specific representations:
+The type can be parsed from:
 
-* **activemob**: Returns the internal name of its MythicMob type, while its unique ID (UUID) is used behind the scenes for variables.
-* **mythicmob**: Returns its configured internal type name.
-* **mythicspawner**: Returns its configured internal name.
-* **skilltargeter**: Can identify as either `EntitySelector`, `LocationSelector`, or `ConsoleTargeter`.
+* `#RRGGBB` or `RRGGBB`
+* `#AARRGGBB` or `AARRGGBB`
+* `R,G,B`, where each channel is between `0` and `255`
+* a Bukkit `DyeColor` name such as `RED` or `LIGHT_BLUE`
+
+It implements Skript's color interface, so it can be passed to syntax that
+accepts a Skript color. See [Custom Mechanics](Custom-Mechanics#passing-colors).
