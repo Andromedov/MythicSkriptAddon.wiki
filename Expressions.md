@@ -1,84 +1,151 @@
 # Expressions
 
-Expressions allow you to retrieve data from MythicMobs objects to use in your scripts.
+Expressions retrieve MythicMobs state for use in Skript.
 
-## 1. Obtaining ActiveMobs
+## ActiveMobs
 
-* `activemob of %entity%`: Gets the ActiveMob wrapper from a Bukkit entity.
-* `activemob by uuid %string%`: Gets an ActiveMob using its unique ID.
-* `all activemobs [in world %world%]`: Loops through all active mobs.
+### Obtaining or Creating an ActiveMob
+
+```applescript
+activemob of %entity%
+activemob instance %entity%
+activemob by uuid %string%
+all activemobs
+all activemobs in world %string%
+spawn mythicmob %string% at location %location% in world %object%
+convert %entity% into mythicmob %string% with level %number%
+```
+
+The world filter for `all activemobs` is a world-name string. The spawn
+expression's final argument must resolve to the target Bukkit world.
+
 ```applescript
 loop all activemobs in world "world":
     broadcast "%displayname of activemob loop-activemob%"
 ```
 
-## 2. ActiveMob Data
+### ActiveMob Data
 
-* `displayname of activemob %activemob%`
-* `mobtype of activemob %activemob%`
-* `location of activemob %activemob%`
-* `world of activemob %activemob%`
-* `uuid of activemob %activemob%`
-* `level of activemob %activemob%`
-* `faction of activemob %activemob%`
-* `stance of activemob %activemob%`
-* `[max]health of activemob %activemob%`
-* `owner[uuid] of activemob %activemob%`
-* `toptarget of activemob %activemob%`: Returns the current target.
-* `lastaggro of activemob %activemob%`: Returns the entity that last damaged it.
+```applescript
+entity of activemob %activemob%
+location of activemob %activemob%
+world of activemob %activemob%
+uuid of activemob %activemob%
+displayname of activemob %activemob%
+mobtype of activemob %activemob%
+health of activemob %activemob%
+maxhealth of activemob %activemob%
+level of activemob %activemob%
+faction of activemob %activemob%
+stance of activemob %activemob%
+lastaggro of activemob %activemob%
+toptarget of activemob %activemob%
+owner of activemob %activemob%
+owneruuid of activemob %activemob%
+playerkills of activemob %activemob%
+lastsignal of activemob %activemob%
+mlc %string% of activemob %activemob%
+```
 
-## 3. Threat Data
-* `get threattable of activemob %activemob%`: Returns a list of all entities in the threat table.
-* `get threatvalue of %entity% from activemob %activemob%`: Returns the threat score of a specific entity.
+`mlc` reads a value from the ActiveMob's MythicLineConfig by key.
 
-## 4. Targeters
-* `mythicmobs targeter %string%`: Creates a targeter instance (e.g., `@PIR{r=30}`).
-* `target[entities/locations] of %entity% for targeter %skilltargeter%`: Evaluates a targeter relative to an entity and returns the results.
+### Threat Data
+
+```applescript
+get threattable of activemob %activemob%
+get threatvalue of %entity% from activemob %activemob%
+```
+
+## MythicMob Types
+
+```applescript
+all mythicmob types
+mythicmob with name %string%
+entitytype of mythicmob %mythicmob%
+```
+
+## Targeters
+
+```applescript
+mythicmobs targeter %string%
+targetentities of %entity% for targeter %skilltargeter%
+targetlocations of %entity% for targeter %skilltargeter%
+```
+
 ```applescript
 set {_targeter} to mythicmobs targeter "@PIR{r=10}"
-set {_targets::*} to targetentities of event-entity for targeter {_targeter}
+set {_targets::*} to targetentities of player for targeter {_targeter}
 ```
 
-## 5. Loot & Items
-* `itemstack of mythicitem %string%`: Generates an ItemStack from a MythicMobs item configuration.
-```applescript
-set {_sword} to itemstack of mythicitem "MyEpicSword"
-give {_sword} to player
-```
-* `mythicitem of name %string%`: Gets the `mythicitem` object.
-* `physical/other drops of [lootbag] %lootbag%`: Retrieves current drops.
-* `all items of mobdrop %mobdrop%`: Loops through the drops in a `deathevent`.
-* `[the] mythic type of %itemstack%`: Returns the internal MythicMobs name of an item as a `string`, or nothing if the item is not a MythicItem.
+## MythicItems
 
 ```applescript
-on right click:
-    set {_type} to mythic type of player's tool
-    if {_type} is set:
-        send "You are holding: %{_type}%"
-    else:
-        send "This item has no MythicMobs type."
+create itemstack for mythicitem named %string%
+get mythicitem for name %string%
+get itemstack for %mythicitem%
+create itemstack for %mythicitem% with amount %number%
+mythic type of %itemstack%
+amount of mythic item %string% in %player%['s inventory]
+amount of mythic item %string% of %player%['s inventory]
 ```
 
-* `[the] amount of mythic item %string% (in|of) %player%['s inventory]`: Returns the total count (`integer`) of a specific MythicItem in a player's inventory across all slots.
+`mythic type` returns the internal MythicMobs item name or nothing for a
+non-Mythic item. `amount` counts matching items across the entire inventory.
 
 ```applescript
-on right click on emerald block:
-    set {_count} to amount of mythic item "DragonShard" in player
-    send "You have %{_count}% Dragon Shards."
+set {_type} to mythic type of player's tool
+set {_count} to amount of mythic item "DragonShard" in player's inventory
 ```
 
-## 6. MythicSpawners
-* `mythicspawner of %activemob%`
-* `all mythicspawners [in world %world%]`
-* `location/world/mobtype/moblevel of mythicspawner %mythicspawner%`
-* `[remaining]cooldown/warmup of mythicspawner %mythicspawner%`
-* `all activemobs of mythicspawner %mythicspawner%`
+## MythicSpawners
 
-## 7. Skill Metadata
-When working with `skfunction`:
-* `caster of skilldata %skilldata%`
-* `cause of skilldata %skilldata%`
-* `trigger of skilldata %skilldata%`
-* `origin of skilldata %skilldata%`
-* `power of skilldata %skilldata%`
-* `entitytargets/locationtargets of skilldata %skilldata%`
+```applescript
+mythicspawner of activemob %activemob%
+mythicspawner of name %string%
+name of mythicspawner %mythicspawner%
+location of mythicspawner %mythicspawner%
+world of mythicspawner %mythicspawner%
+cooldown of mythicspawner %mythicspawner%
+remainingcooldown of mythicspawner %mythicspawner%
+warmup of mythicspawner %mythicspawner%
+remainingwarmup of mythicspawner %mythicspawner%
+all mythicspawners
+all mythicspawners in world %string%
+number of activemobs from mythicspawner %mythicspawner%
+number of maxmobs from mythicspawner %mythicspawner%
+all activemobs of mythicspawner %mythicspawner%
+mobtype of mythicspawner %mythicspawner%
+moblevel of mythicspawner %mythicspawner%
+```
+
+## Skill Metadata
+
+These expressions are commonly used with a `skilldata` argument supplied to
+`skfunction` or a custom targeter:
+
+```applescript
+caster of %skilldata%
+cause of %skilldata%
+trigger of %skilldata%
+entitytargets of %skilldata%
+locationtargets of %skilldata%
+origin of %skilldata%
+power of %skilldata%
+```
+
+The words `get`, `of`, `entity`, and `skilldata` have optional forms in the
+registered syntax, so forms such as `caster of skilldata {_data}` also work.
+
+## Drop Metadata
+
+```applescript
+dropper of %dropdata%
+caster of %dropdata%
+cause of %dropdata%
+trigger of %dropdata%
+amount of %dropdata%
+generations of %dropdata%
+```
+
+These values are available to custom drop functions. See
+[Custom Drops](Custom-Drops).
