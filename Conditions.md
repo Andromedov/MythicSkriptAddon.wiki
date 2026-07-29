@@ -1,5 +1,3 @@
-# Conditions
-
 This page lists the conditions registered directly as Skript syntax. For
 MythicMobs conditions backed by global Skript functions, see
 [Custom Conditions](Custom-Conditions).
