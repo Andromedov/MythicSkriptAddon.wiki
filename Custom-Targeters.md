@@ -1,5 +1,3 @@
-# Custom Targeters
-
 Use a global Skript function to return entity or location targets to
 MythicMobs.
 
