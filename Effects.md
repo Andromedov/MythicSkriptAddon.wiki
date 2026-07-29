@@ -1,5 +1,3 @@
-# Effects
-
 Effects modify ActiveMobs, MythicSpawners, loot, and MythicItems. Syntax shown
 inside square brackets is optional.
 
