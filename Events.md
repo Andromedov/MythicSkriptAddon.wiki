@@ -1,105 +1,137 @@
 # Events
 
-This addon registers custom Skript events that trigger during various MythicMobs lifecycles, injecting contextual values directly into your code blocks.
+## MythicMob Spawn
 
-## 1. Mob Lifecycle Events
-
-### `on mythicmob spawnevent`
-Triggered whenever a MythicMob successfully spawns in the world.
-* **Event Values:**
-  * `event-activemob` (The spawned ActiveMob instance)
-  * `event-entity` (The Bukkit Entity of the spawned mob)
-
-**Example:**
 ```applescript
 on mythicmob spawnevent:
-    if displayname of activemob event-activemob is "Boss Zombie":
-        broadcast "&cThe Boss Zombie has spawned!"
 ```
 
-### `on mythicmob deathevent`
-Triggered when a MythicMob dies. Perfect for running custom cleanup code or processing tailored requirements.
-* **Event Values:**
-  * `event-activemob` (The dying ActiveMob instance)
-  * `event-entity` (The Bukkit Entity that died)
-  * `event-location` (The death location)
-  * `event-killer` (The entity that killed the mob)
-  * `event-mobdrop` (The collection of items slated to drop)
+Event values:
 
-**Example:**
+* `event-activemob` — spawned ActiveMob
+* `event-entity` — spawned Bukkit entity
+
+```applescript
+on mythicmob spawnevent:
+    broadcast "%displayname of activemob event-activemob% spawned."
+```
+
+## MythicMob Death
+
 ```applescript
 on mythicmob deathevent:
-    send "You killed a MythicMob!" to event-killer
-    if displayname of activemob event-activemob is "Super Zombie":
-        loop all items of mobdrop event-mobdrop:
-            if "%loop-mobitem%" contains "<do_not_drop>":
-                remove mobitem loop-mobitem from mobdrop event-mobdrop
 ```
 
----
+Event values and event-only expressions:
 
-## 2. Spawning & Loot Events
+* `event-activemob` — dying ActiveMob
+* `event-entity` — dying Bukkit entity
+* `event-location` — death location
+* `event-killer` — killer, or nothing when there is no killer
+* `event-mobdrop` — mutable collection of item drops
 
-### `on mythicspawner spawnevent`
-Triggered when a custom MythicMobs Spawner handles a spawn task.
-* **Event Values:**
-  * `event-mythicspawner` (The Spawner object that ran)
-  * `event-activemob` (The spawned ActiveMob instance)
+```applescript
+on mythicmob deathevent:
+    if event-killer is set:
+        send "You killed a MythicMob!" to event-killer
+    clear mobdrop event-mobdrop
+```
 
-**Example:**
+## MythicSpawner Spawn
+
 ```applescript
 on mythicspawner spawnevent:
-    broadcast "A %displayname of activemob event-activemob% just spawned from a spawner!"
 ```
 
-### `on mythicmob lootdrop`
-Fires right as a MythicMob is about to drop rewards. Allows you to wipe or append custom physical/intangible rewards.
-* **Event Values:**
-  * `event-activemob` (The mob dropping loot)
-  * `event-killer` (The entity that secured the kill)
-  * `event-lootbag` (The LootBag holding the drops to modify)
+Event values:
 
-**Example:**
+* `event-mythicspawner`
+* `event-activemob`
+
+## MythicMob Loot Drop
+
+Both event forms are accepted:
+
 ```applescript
 on mythicmob lootdrop:
-    set physical loot for event-lootbag to diamond sword named "Legendary Sword"
+on mythicmob lootdrop event:
+```
+
+Event values and event-only expressions:
+
+* `event-activemob` — mob producing the loot
+* `event-lootbag` — mutable LootBag
+* `event-killer` — killer, or nothing when unavailable
+
+```applescript
+on mythicmob lootdrop:
+    set physical loot for event-lootbag to diamond
     set other loot for event-lootbag to "exp 1000"
 ```
 
----
+## Legacy Skript Skill Event
 
-## 3. Advanced Custom Events
+```applescript
+on mythicmobs skriptskillevent:
+```
 
-### `on mythicmobs skriptskillevent` *(Deprecated - Use skfunction instead!)*
-Fires when a mob executes a `skriptskill` mechanic.
-* **Event Values:**
-  * `event-entity`
-  * `skill-trigger`
-  * `skill-name`
-  * `skill-args`
-  * `skill-targettype`
-  * `skill-target`
-  * `event-location`
+This event is fired only by the legacy `skriptskill` mechanic. The direct
+`skfunction` mechanic does **not** fire it.
 
-### `on mythicmobs skriptconditionevent`
-Fires when MythicMobs evaluates a `skriptcondition`, `skriptspawncondition`, or `skripttargetcondition`.
-* **Event Values:**
-  * `condition-activemob`
-  * `condition-entity`
-  * `condition-location`
-  * `condition-name`
-  * `condition-args`
-  * `condition-meet` (Must be set to `true` or `false` to change outcomes)
-  * `condition-targetentity`
-  * `condition-targetlocation`
+```yaml
+LegacySkill:
+  Skills:
+  - skriptskill{skill=my_event_skill;args="some value"} @target
+```
 
-**Example:**
+Accepted mechanic fields:
+
+* skill name: `skriptskill`, `skill`, or `s`
+* argument string: `args` or `a`
+
+Available values and expressions:
+
+* `event-entity` — caster entity
+* `event-location` — location target, when used
+* `skill-trigger` — trigger entity
+* `skill-name`
+* `skill-args`
+* `skill-targettype` — `ENTITY`, `LOCATION`, or `NONE`
+* `skill-target` — entity target, when used
+
+Prefer [Custom Mechanics](Custom-Mechanics) for new configurations.
+
+## Legacy Skript Condition Event
+
 ```applescript
 on mythicmobs skriptconditionevent:
-    if condition-name is "weather":
-        if condition-args is "clear":
-            if weather in world of condition-entity is clear:
-                set condition-meet to true
-            else:
-                set condition-meet to false
 ```
+
+This event is fired by the legacy `skriptcondition`, `skriptspawncondition`,
+and `skripttargetcondition` integrations. It is separate from function-backed
+`skfunction` conditions.
+
+Available expressions:
+
+* `condition-activemob` — only meaningful when the caster is an entity
+* `condition-entity` — caster entity
+* `condition-location` — caster location
+* `condition-name`
+* `condition-args`
+* `condition-meet` — current result
+* `condition-targetentity`
+* `condition-targetlocation`
+
+Set the result with the dedicated effect—`condition-meet` itself is read-only:
+
+```applescript
+on mythicmobs skriptconditionevent:
+    if condition-name is "is_player":
+        if condition-targetentity is a player:
+            set condition meet to true
+        else:
+            set condition meet to false
+```
+
+For new configurations, prefer function-backed
+[Custom Conditions](Custom-Conditions).
