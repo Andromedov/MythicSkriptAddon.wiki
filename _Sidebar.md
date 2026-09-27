@@ -2,7 +2,7 @@
 * [Welcome to MythicSkriptAddon](Home)
 
 **Documentation**
-* [Classes & Types](Classes)
+* [Classes & Types](Classes-and-Types)
 * [Events](Events)
 * [Conditions](Conditions)
 * [Effects](Effects)
