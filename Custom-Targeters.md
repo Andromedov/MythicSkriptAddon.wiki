@@ -27,7 +27,7 @@ return produces no targets.
 
 ```applescript
 function diamond_holders(data: skilldata) :: entities:
-    set {_center} to location of caster of {_data}
+    set {_center} to location of caster of skilldata {_data}
     loop entities in radius 15 around {_center}:
         if loop-entity is a player:
             if loop-player's tool is diamond:
@@ -43,8 +43,8 @@ function diamond_holders(data: skilldata) :: entities:
 
 ```applescript
 function line_path(data: skilldata) :: locations:
-    set {_source} to block at location of caster of {_data}
-    set {_trigger} to block at location of trigger of {_data}
+    set {_source} to block at location of caster of skilldata {_data}
+    set {_trigger} to block at location of trigger of skilldata {_data}
     loop blocks between {_source} and {_trigger}:
         add location of loop-block to {_path::*}
     return {_path::*}
