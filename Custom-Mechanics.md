@@ -1,3 +1,5 @@
+# Custom Mechanics (skfunction)
+
 The `skfunction` mechanic calls a global Skript function directly from a
 MythicMobs skill configuration. It can pass MythicMobs skill context, the
 selected target, and custom values declared in the mechanic.
@@ -19,7 +21,7 @@ Define the function in a `.sk` file:
 
 ```applescript
 function my_skript_function(data: skilldata, target: entity, loc: location) :: boolean:
-    set {_caster} to caster of {_data}
+    set {_caster} to caster of skilldata {_data}
     broadcast "The mob %{_caster}% is casting a skill!"
     return true
 ```
@@ -146,13 +148,16 @@ example, a `colordata` parameter must resolve to a supported color format.
 
 The following expressions expose information from a `skilldata` argument:
 
-* **`caster of {_data}`**: Returns the entity that cast the skill.
-* **`cause of {_data}`**: Returns the internal trigger cause.
-* **`trigger of {_data}`**: Returns the entity that triggered the skill.
-* **`entitytargets of {_data}`**: Returns the current entity targets.
-* **`locationtargets of {_data}`**: Returns the current location targets.
-* **`origin of {_data}`**: Returns the skill origin.
-* **`power of {_data}`**: Returns the skill power as a float.
+The `skilldata` marker is required to keep these expressions distinct from
+their `dropdata` equivalents.
+
+* **`caster of skilldata {_data}`**: Returns the entity that cast the skill.
+* **`cause of skilldata {_data}`**: Returns the internal trigger cause.
+* **`trigger of skilldata {_data}`**: Returns the entity that triggered the skill.
+* **`entitytargets of skilldata {_data}`**: Returns the current entity targets.
+* **`locationtargets of skilldata {_data}`**: Returns the current location targets.
+* **`origin of skilldata {_data}`**: Returns the skill origin.
+* **`power of skilldata {_data}`**: Returns the skill power as a float.
 
 ## Loading and Return Values
 
