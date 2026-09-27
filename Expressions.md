@@ -122,28 +122,28 @@ These expressions are commonly used with a `skilldata` argument supplied to
 `skfunction` or a custom targeter:
 
 ```applescript
-caster of %skilldata%
-cause of %skilldata%
-trigger of %skilldata%
-entitytargets of %skilldata%
-locationtargets of %skilldata%
-origin of %skilldata%
-power of %skilldata%
+caster of skilldata %skilldata%
+cause of skilldata %skilldata%
+trigger of skilldata %skilldata%
+entitytargets of skilldata %skilldata%
+locationtargets of skilldata %skilldata%
+origin of skilldata %skilldata%
+power of skilldata %skilldata%
 ```
 
-The words `get`, `of`, `entity`, and `skilldata` have optional forms in the
-registered syntax, so forms such as `caster of skilldata {_data}` also work.
+The words `get`, `of`, and `entity` have optional forms in the registered
+syntax. The `skilldata` marker itself is required.
 
 ## Drop Metadata
 
 ```applescript
-dropper of %dropdata%
-caster of %dropdata%
-cause of %dropdata%
-trigger of %dropdata%
-amount of %dropdata%
-generations of %dropdata%
+dropper of dropdata %dropdata%
+caster of dropdata %dropdata%
+cause of dropdata %dropdata%
+trigger of dropdata %dropdata%
+amount of dropdata %dropdata%
+generations of dropdata %dropdata%
 ```
 
-These values are available to custom drop functions. See
+The `dropdata` marker is required. These values are available to custom drop functions. See
 [Custom Drops](Custom-Drops).
